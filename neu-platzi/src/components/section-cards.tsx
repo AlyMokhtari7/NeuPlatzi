@@ -85,43 +85,43 @@ export function SectionCards() {
 
   const cardData = [
     {
-      title: "Total Revenue",
+      title: "درامد کل",
       value: `$${stats.totalRevenue.toFixed(2)}`,
-      description: "Total value of all products",
+      description: "ارزش کل فروش محصولات",
       trend: "+12.5%",
       trendingUp: true,
       icon: DollarSign,
-      footer: "Revenue from all product sales",
+      footer: "ارزش کل فروش",
       badgeText: "+12.5%"
     },
     {
-      title: "Total Products",
+      title: "تعداد محصولات",
       value: stats.totalProducts.toString(),
-      description: "Number of available products",
+      description: "تعداد کل محصولات موجود",
       trend: "+8.2%",
       trendingUp: true,
       icon: Package,
-      footer: "Products in inventory",
+      footer: "محصول موجود در انبار",
       badgeText: "+8.2%"
     },
     {
-      title: "Average Price",
+      title: "قیمت متوسط",
       value: `$${stats.averagePrice.toFixed(2)}`,
-      description: "Average product price",
+      description: "قیمت متوسط محصولات",
       trend: "+3.1%",
       trendingUp: true,
       icon: DollarSign,
-      footer: "Mean price across all products",
+      footer: "قیمت متوسط همه محصولات",
       badgeText: "+3.1%"
     },
     {
-      title: "Categories",
+      title: "دسته‌بندی‌ها",
       value: stats.categoriesCount.toString(),
-      description: "Product categories",
+      description: "دسته‌بندی‌های مختلف محصولات",
       trend: "+2",
       trendingUp: true,
       icon: Tags,
-      footer: "Unique product categories",
+      footer: "دسته‌بندی‌های مختلف یکتا",
       badgeText: "+2"
     }
   ]

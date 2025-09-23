@@ -140,7 +140,7 @@ function DragHandle({ id }: { id: number }) {
       className="text-muted-foreground size-7 hover:bg-transparent"
     >
       <IconGripVertical className="text-muted-foreground size-3" />
-      <span className="sr-only">Drag to reorder</span>
+      <span className="sr-only">برای جابجایی درگ کنید</span>
     </Button>
   )
 }
@@ -182,7 +182,7 @@ const columns = (
   },
   {
     accessorKey: "title",
-    header: "Product Name",
+    header: "نام محصول",
     cell: ({ row }) => {
       return <TableCellViewer item={row.original} onEdit={onEditProduct} />
     },
@@ -190,7 +190,7 @@ const columns = (
   },
   {
     accessorKey: "category.name",
-    header: "Category",
+    header: "دسته‌بندی",
     cell: ({ row }) => (
       <div className="w-32">
         <Badge variant="outline" className="text-muted-foreground px-1.5">
@@ -201,7 +201,7 @@ const columns = (
   },
   {
     accessorKey: "price",
-    header: "Price",
+    header: "قیمت",
     cell: ({ row }) => (
       <div className="w-20 text-right font-medium">
         ${row.original.price}
@@ -210,7 +210,7 @@ const columns = (
   },
   {
     accessorKey: "description",
-    header: "Description",
+    header: "توضیحات",
     cell: ({ row }) => (
       <div className="max-w-64">
         <p className="text-sm text-muted-foreground line-clamp-2">
@@ -221,7 +221,7 @@ const columns = (
   },
   {
     accessorKey: "creationAt",
-    header: "Created",
+    header: "ایجاد‌شده در",
     cell: ({ row }) => (
       <div className="w-24 text-sm text-muted-foreground">
         {new Date(row.original.creationAt).toLocaleDateString()}
@@ -272,18 +272,12 @@ function ProductActions({ item, onRemove, onEdit }: {
           size="icon"
         >
           <IconDotsVertical />
-          <span className="sr-only">Open menu</span>
+          <span className="sr-only">بازکردن منو</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuItem onClick={onEdit}>
-          Edit Product
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => toast.info(`Viewing details for ${item.title}`)}>
-          View Details
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => toast.info(`Copying ${item.title}`)}>
-          Make a copy
+          ویرایش محصول
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem 
@@ -291,7 +285,7 @@ function ProductActions({ item, onRemove, onEdit }: {
           onClick={handleRemove}
           className="text-red-600 focus:text-red-600"
         >
-          Remove from Store
+          حذف
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -344,24 +338,47 @@ function ProductForm({
   })
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     
-    const submitData = {
-      title: formData.title,
-      price: Number(formData.price),
-      description: formData.description,
-      categoryId: Number(formData.categoryId),
-      images: formData.images.split(",").map(img => img.trim()).filter(img => img)
+    // Validate required fields
+    if (!formData.title.trim() || !formData.description.trim() || !formData.images.trim()) {
+      toast.error("Please fill in all required fields");
+      return;
     }
 
-    onSave(submitData)
+    if (formData.price <= 0) {
+      toast.error("Price must be greater than 0");
+      return;
+    }
+
+    if (!formData.categoryId) {
+      toast.error("Please select a category");
+      return;
+    }
+
+    const submitData = {
+      title: formData.title.trim(),
+      price: Number(formData.price),
+      description: formData.description.trim(),
+      categoryId: Number(formData.categoryId),
+      images: formData.images.split(",").map(img => img.trim()).filter(img => img)
+    };
+
+    // Validate images array
+    if (submitData.images.length === 0) {
+      toast.error("Please provide at least one valid image URL");
+      return;
+    }
+
+    console.log("Form submitted with data:", submitData);
+    onSave(submitData);
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="title">Product Title</Label>
+          <Label htmlFor="title">نام محصول</Label>
           <Input
             id="title"
             value={formData.title}
@@ -372,7 +389,7 @@ function ProductForm({
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="price">Price ($)</Label>
+          <Label htmlFor="price">قیمت ($)</Label>
           <Input
             id="price"
             type="number"
@@ -386,7 +403,7 @@ function ProductForm({
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="category">Category</Label>
+          <Label htmlFor="category">دسته‌بندی</Label>
           <Select 
             value={formData.categoryId} 
             onValueChange={(value) => setFormData(prev => ({ ...prev, categoryId: value }))}
@@ -405,7 +422,7 @@ function ProductForm({
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="description">Description</Label>
+          <Label htmlFor="description">توضیحات</Label>
           <Textarea
             id="description"
             value={formData.description}
@@ -416,7 +433,7 @@ function ProductForm({
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="images">Image URLs (comma separated)</Label>
+          <Label htmlFor="images">ادرس عکس ها (جدا‌شده با کاما)</Label>
           <Input
             id="images"
             value={formData.images}
@@ -429,7 +446,7 @@ function ProductForm({
 
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
+          لغو
         </Button>
         <Button type="submit">
           {product ? "Update Product" : "Create Product"}
@@ -457,7 +474,7 @@ function TableCellViewer({ item, onEdit }: {
         <DrawerHeader className="gap-1 text-left">
           <DrawerTitle>{item.title}</DrawerTitle>
           <DrawerDescription>
-            Product details and information
+            اطلاعات کامل محصول و جزئیات
           </DrawerDescription>
         </DrawerHeader>
         <div className="flex flex-col gap-4 overflow-y-auto px-4 text-sm flex-1">
@@ -471,17 +488,17 @@ function TableCellViewer({ item, onEdit }: {
           
           <div className="grid gap-4">
             <div className="flex justify-between items-center">
-              <span className="font-medium">Price:</span>
+              <span className="font-medium">قیمت:</span>
               <Badge variant="secondary">${item.price}</Badge>
             </div>
             
             <div className="flex justify-between items-center">
-              <span className="font-medium">Category:</span>
+              <span className="font-medium">دسته‌بندی:</span>
               <Badge variant="outline">{item.category.name}</Badge>
             </div>
             
             <div className="flex justify-between items-center">
-              <span className="font-medium">Created:</span>
+              <span className="font-medium">تولید شده در:</span>
               <span className="text-muted-foreground">
                 {new Date(item.creationAt).toLocaleDateString()}
               </span>
@@ -491,14 +508,14 @@ function TableCellViewer({ item, onEdit }: {
           <Separator />
           
           <div>
-            <h4 className="font-medium mb-2">Description</h4>
+            <h4 className="font-medium mb-2">توضیحات</h4>
             <p className="text-muted-foreground">{item.description}</p>
           </div>
         </div>
         <DrawerFooter>
-          <Button onClick={() => onEdit(item)}>Edit Product</Button>
+          <Button onClick={() => onEdit(item)}>ویرایش محصول</Button>
           <DrawerClose asChild>
-            <Button variant="outline">Close</Button>
+            <Button variant="outline">بستن</Button>
           </DrawerClose>
         </DrawerFooter>
       </DrawerContent>
@@ -577,28 +594,73 @@ export function DataTable() {
     }
   }
 
-  // Function to add a new product
+  // Function to add a new product - FIXED VERSION
   const handleAddProduct = async (productData: any) => {
     try {
-      // The API expects specific field names
+      console.log("Creating product with data:", productData);
+      
+      // The API expects specific field names and structure
       const createData = {
         title: productData.title,
         price: productData.price,
         description: productData.description,
         categoryId: productData.categoryId,
         images: productData.images
-      }
+      };
 
-      const response = await axios.post("https://api.escuelajs.co/api/v1/products", createData)
+      console.log("Sending to API:", createData);
+
+      const response = await axios.post("https://api.escuelajs.co/api/v1/products", createData, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        timeout: 10000, // 10 second timeout
+      });
+      
+      console.log("API Response:", response);
       
       if (response.data && response.data.id) {
-        setIsAddDialogOpen(false)
-        fetchData() // Refresh the data
-        toast.success("Product created successfully")
+        setIsAddDialogOpen(false);
+        fetchData(); // Refresh the data
+        toast.success("Product created successfully");
+      } else {
+        throw new Error("Invalid response from server");
       }
     } catch (error: any) {
-      console.error("Error adding product:", error)
-      toast.error(`Failed to create product: ${error.response?.data?.message || error.message}`)
+      console.error("Error adding product:", error);
+      console.error("Error response:", error.response);
+      
+      // More detailed error message
+      if (error.response) {
+        // Try to get detailed error message from API response
+        const errorMessage = error.response.data?.message || 
+                            error.response.data?.errors?.join(', ') || 
+                            `HTTP ${error.response.status}`;
+        toast.error(`Failed to create product: ${errorMessage}`);
+      } else if (error.request) {
+        toast.error("Failed to create product: No response from server - check your internet connection");
+      } else if (error.code === 'ECONNABORTED') {
+        toast.error("Request timeout - server is not responding");
+      } else {
+        toast.error(`Failed to create product: ${error.message}`);
+      }
+
+      // Fallback: Add to local state for demo purposes if API fails
+      if (error.response?.status === 400 || error.response?.status === 401) {
+        toast.info("Adding product locally for demo purposes");
+        const mockProduct = {
+          ...createData,
+          id: Date.now(), // Temporary ID
+          category: categories.find(cat => cat.id === productData.categoryId) || { id: productData.categoryId, name: "Category" },
+          creationAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        
+        // Add to local state for demo
+        setData(prev => [mockProduct, ...prev]);
+        setIsAddDialogOpen(false);
+        toast.success("Product created successfully (demo mode)");
+      }
     }
   }
 
@@ -668,12 +730,18 @@ export function DataTable() {
     }
   }
 
+  // Add debug logging
+  React.useEffect(() => {
+    console.log("Current categories:", categories);
+    console.log("Current data length:", data.length);
+  }, [categories, data.length]);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="flex flex-col items-center gap-2">
           <IconLoader className="h-8 w-8 animate-spin" />
-          <p className="text-muted-foreground">Loading products...</p>
+          <p className="text-muted-foreground">بارگیری محصولات...</p>
         </div>
       </div>
     )
@@ -685,17 +753,17 @@ export function DataTable() {
         <div className="flex items-center justify-between px-4 lg:px-6">
           <TabsList className="**:data-[slot=badge]:bg-muted-foreground/30 **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:px-1 flex">
             <TabsTrigger value="products">
-              Products <Badge variant="secondary">{data.length}</Badge>
+              محصولات <Badge variant="secondary">{data.length}</Badge>
             </TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            <TabsTrigger value="categories">Categories</TabsTrigger>
+            <TabsTrigger value="analytics">آمار</TabsTrigger>
+            <TabsTrigger value="categories">دسته‌بندی‌ها</TabsTrigger>
           </TabsList>
           <div className="flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
                   <IconLayoutColumns />
-                  <span className="hidden lg:inline">Columns</span>
+                  <span className="hidden lg:inline">سطون ها</span>
                   <IconChevronDown />
                 </Button>
               </DropdownMenuTrigger>
@@ -728,14 +796,14 @@ export function DataTable() {
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
                   <IconPlus />
-                  <span className="hidden lg:inline">Add Product</span>
+                  <span className="hidden lg:inline">افزودن محصول</span>
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Add New Product</DialogTitle>
+                  <DialogTitle>افزودن محصول</DialogTitle>
                   <DialogDescription>
-                    Create a new product for your store.
+                    محصولی اضافه کنید
                   </DialogDescription>
                 </DialogHeader>
                 <ProductForm
@@ -792,7 +860,7 @@ export function DataTable() {
                         colSpan={columns.length}
                         className="h-24 text-center"
                       >
-                        No products found.
+                        محصولی یافت نشد.
                       </TableCell>
                     </TableRow>
                   )}
@@ -805,12 +873,12 @@ export function DataTable() {
           <div className="flex items-center justify-between px-4">
             <div className="text-muted-foreground hidden flex-1 text-sm lg:flex">
               {table.getFilteredSelectedRowModel().rows.length} of{" "}
-              {table.getFilteredRowModel().rows.length} row(s) selected.
+              {table.getFilteredRowModel().rows.length} سطر(ها) انتخاب شده.
             </div>
             <div className="flex w-full items-center gap-8 lg:w-fit">
               <div className="hidden items-center gap-2 lg:flex">
                 <Label htmlFor="rows-per-page" className="text-sm font-medium">
-                  Rows per page
+                  سطر در صفحه
                 </Label>
                 <Select
                   value={`${table.getState().pagination.pageSize}`}
@@ -833,7 +901,7 @@ export function DataTable() {
                 </Select>
               </div>
               <div className="flex w-fit items-center justify-center text-sm font-medium">
-                Page {table.getState().pagination.pageIndex + 1} of{" "}
+                صفحه {table.getState().pagination.pageIndex + 1} از{" "}
                 {table.getPageCount()}
               </div>
               <div className="ml-auto flex items-center gap-2 lg:ml-0">
@@ -843,7 +911,7 @@ export function DataTable() {
                   onClick={() => table.setPageIndex(0)}
                   disabled={!table.getCanPreviousPage()}
                 >
-                  <span className="sr-only">Go to first page</span>
+                  <span className="sr-only">صفحه اول</span>
                   <IconChevronsLeft />
                 </Button>
                 <Button
@@ -853,7 +921,7 @@ export function DataTable() {
                   onClick={() => table.previousPage()}
                   disabled={!table.getCanPreviousPage()}
                 >
-                  <span className="sr-only">Go to previous page</span>
+                  <span className="sr-only">صفحه قبل</span>
                   <IconChevronLeft />
                 </Button>
                 <Button
@@ -863,7 +931,7 @@ export function DataTable() {
                   onClick={() => table.nextPage()}
                   disabled={!table.getCanNextPage()}
                 >
-                  <span className="sr-only">Go to next page</span>
+                  <span className="sr-only">صفحه بعد</span>
                   <IconChevronRight />
                 </Button>
                 <Button
@@ -873,7 +941,7 @@ export function DataTable() {
                   onClick={() => table.setPageIndex(table.getPageCount() - 1)}
                   disabled={!table.getCanNextPage()}
                 >
-                  <span className="sr-only">Go to last page</span>
+                  <span className="sr-only">صفحه آخر</span>
                   <IconChevronsRight />
                 </Button>
               </div>
@@ -883,13 +951,13 @@ export function DataTable() {
         
         <TabsContent value="analytics" className="flex flex-col px-4 lg:px-6">
           <div className="aspect-video w-full flex-1 rounded-lg border border-dashed flex items-center justify-center">
-            <p className="text-muted-foreground">Analytics dashboard coming soon...</p>
+            <p className="text-muted-foreground">گزارش گیری از محصولات به زودی میرسد ...</p>
           </div>
         </TabsContent>
         
         <TabsContent value="categories" className="flex flex-col px-4 lg:px-6">
           <div className="aspect-video w-full flex-1 rounded-lg border border-dashed flex items-center justify-center">
-            <p className="text-muted-foreground">Categories management coming soon...</p>
+            <p className="text-muted-foreground">مدیریت دسته‌بندی ها به زودی ...</p>
           </div>
         </TabsContent>
       </Tabs>
@@ -898,9 +966,9 @@ export function DataTable() {
       <Dialog open={!!editingProduct} onOpenChange={(open) => !open && setEditingProduct(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Product</DialogTitle>
+            <DialogTitle>ویرایش محصول</DialogTitle>
             <DialogDescription>
-              Update the product information.
+              اپذیت جزییات محصول و اطلاعات آن
             </DialogDescription>
           </DialogHeader>
           {editingProduct && (

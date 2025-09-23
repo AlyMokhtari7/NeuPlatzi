@@ -105,11 +105,6 @@ const data = {
   ],
   navSecondary: [
     {
-      title: "تنظیمات",
-      url: "#",
-      icon: IconSettings,
-    },
-    {
       title: "کمک بگیرید",
       url: "#",
       icon: IconHelp,
