@@ -1,8 +1,8 @@
-import * as React from "react"
-import axios from "axios"
-import { Card } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Button } from "@/components/ui/button"
+import * as React from "react";
+import axios from "axios";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -11,59 +11,58 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { RefreshCw, User, Mail, Phone, Globe, AlertCircle } from "lucide-react"
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { RefreshCw, User, Mail, Phone, Globe, AlertCircle } from "lucide-react";
 
 type User = {
-  id: number
-  name: string
-  email: string
-  password: string
-  role: string
-  avatar: string
-}
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+  role: string;
+  avatar: string;
+};
 
 export function UsersPage() {
-  const [users, setUsers] = React.useState<User[]>([])
-  const [loading, setLoading] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
+  const [users, setUsers] = React.useState<User[]>([]);
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
 
   const fetchUsers = React.useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
-      const res = await axios.get("https://api.escuelajs.co/api/v1/users")
-      
-      console.log("API Response:", res.data)
-      
+      const res = await axios.get("https://api.escuelajs.co/api/v1/users");
+
+      console.log("API Response:", res.data);
+
       if (Array.isArray(res.data)) {
-        const normalizedUsers = res.data.map(user => ({
+        const normalizedUsers = res.data.map((user) => ({
           id: user.id,
-          name: user.name || 'Unknown',
-          email: user.email || 'No email',
-          password: user.password || '',
-          role: user.role || 'customer',
-          avatar: user.avatar || ''
-        }))
-        
-        console.log("Normalized users:", normalizedUsers)
-        setUsers(normalizedUsers)
+          name: user.name || "Unknown",
+          email: user.email || "No email",
+          password: user.password || "",
+          role: user.role || "customer",
+          avatar: user.avatar || "",
+        }));
+
+        console.log("Normalized users:", normalizedUsers);
+        setUsers(normalizedUsers);
       } else {
-        throw new Error("Invalid response format: expected array of users")
+        throw new Error("Invalid response format: expected array of users");
       }
-      
     } catch (err: any) {
-      console.error("Fetch error:", err)
-      setError(err?.message || "Failed to fetch users")
+      console.error("Fetch error:", err);
+      setError(err?.message || "Failed to fetch users");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   React.useEffect(() => {
-    fetchUsers()
-  }, [fetchUsers])
+    fetchUsers();
+  }, [fetchUsers]);
 
   if (loading) {
     return (
@@ -78,7 +77,7 @@ export function UsersPage() {
             بارگیری...
           </Button>
         </div>
-        
+
         <Card className="p-6">
           <div className="space-y-4">
             {Array.from({ length: 8 }).map((_, i) => (
@@ -94,7 +93,7 @@ export function UsersPage() {
           </div>
         </Card>
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -114,7 +113,7 @@ export function UsersPage() {
           </div>
         </Card>
       </div>
-    )
+    );
   }
 
   return (
@@ -157,8 +156,8 @@ export function UsersPage() {
                   <TableCell>
                     <div className="flex items-center gap-3">
                       {user.avatar ? (
-                        <img 
-                          src={user.avatar} 
+                        <img
+                          src={user.avatar}
                           alt={user.name}
                           className="h-8 w-8 rounded-full object-cover"
                         />
@@ -190,15 +189,20 @@ export function UsersPage() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge 
-                      variant={user.role === 'admin' ? 'default' : 'outline'}
-                      className={user.role === 'admin' ? 'bg-blue-100 text-blue-800' : ''}
+                    <Badge
+                      variant={user.role === "admin" ? "default" : "outline"}
+                      className={
+                        user.role === "admin" ? "bg-blue-100 text-blue-800" : ""
+                      }
                     >
                       {user.role}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Badge variant="outline" className="bg-green-50 text-green-700">
+                    <Badge
+                      variant="outline"
+                      className="bg-green-50 text-green-700"
+                    >
                       فعال
                     </Badge>
                   </TableCell>
@@ -250,7 +254,7 @@ export function UsersPage() {
               </div>
               <div>
                 <div className="text-2xl font-bold">
-                  {users.filter(u => u.role === 'admin').length}
+                  {users.filter((u) => u.role === "admin").length}
                 </div>
                 <div className="text-sm text-muted-foreground">ادمین‌ها</div>
               </div>
@@ -263,7 +267,7 @@ export function UsersPage() {
               </div>
               <div>
                 <div className="text-2xl font-bold">
-                  {users.filter(u => u.role === 'customer').length}
+                  {users.filter((u) => u.role === "customer").length}
                 </div>
                 <div className="text-sm text-muted-foreground">مشتریان</div>
               </div>
@@ -272,7 +276,7 @@ export function UsersPage() {
         </div>
       )}
     </div>
-  )
+  );
 }
 
-export default UsersPage
+export default UsersPage;

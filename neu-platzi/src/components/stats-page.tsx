@@ -1,10 +1,19 @@
-import * as React from "react"
-import axios from "axios"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Package, Tags, DollarSign, TrendingUp, TrendingDown, Layers, RefreshCw, AlertCircle } from "lucide-react"
+import * as React from "react";
+import axios from "axios";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Package,
+  Tags,
+  DollarSign,
+  TrendingUp,
+  TrendingDown,
+  Layers,
+  RefreshCw,
+  AlertCircle,
+} from "lucide-react";
 
 export default function StatsPage() {
   const [stats, setStats] = React.useState({
@@ -13,52 +22,54 @@ export default function StatsPage() {
     averagePrice: 0,
     categoriesCount: 0,
     highestPrice: 0,
-    lowestPrice: 0
-  })
-  const [loading, setLoading] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
+    lowestPrice: 0,
+  });
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
 
   const fetchStats = React.useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
-      const res = await axios.get("https://api.escuelajs.co/api/v1/products")
+      const res = await axios.get("https://api.escuelajs.co/api/v1/products");
       if (Array.isArray(res.data)) {
-        const products = res.data
-        
-        // Calculate statistics
-        const productsCount = products.length
-        const totalPrice = products.reduce((sum, product) => sum + product.price, 0)
-        const averagePrice = productsCount > 0 ? totalPrice / productsCount : 0
-        
-        // Get unique categories
-        const uniqueCategories = new Set(products.map(product => product.category.id))
-        const categoriesCount = uniqueCategories.size
-        
-        // Find highest and lowest prices
-        const prices = products.map(product => product.price)
-        const highestPrice = Math.max(...prices)
-        const lowestPrice = Math.min(...prices)
-        
+        const products = res.data;
+
+        const productsCount = products.length;
+        const totalPrice = products.reduce(
+          (sum, product) => sum + product.price,
+          0
+        );
+        const averagePrice = productsCount > 0 ? totalPrice / productsCount : 0;
+
+        const uniqueCategories = new Set(
+          products.map((product) => product.category.id)
+        );
+        const categoriesCount = uniqueCategories.size;
+
+        const prices = products.map((product) => product.price);
+        const highestPrice = Math.max(...prices);
+        const lowestPrice = Math.min(...prices);
+
         setStats({
           productsCount,
           totalPrice,
           averagePrice,
           categoriesCount,
           highestPrice,
-          lowestPrice
-        })
+          lowestPrice,
+        });
       }
     } catch (err) {
-      setError(err?.message || "Failed to fetch products")
+      setError(err?.message || "Failed to fetch products");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   React.useEffect(() => {
-    fetchStats()
-  }, [fetchStats])
+    fetchStats();
+  }, [fetchStats]);
 
   const statCards = [
     {
@@ -96,8 +107,8 @@ export default function StatsPage() {
       value: `$${stats.lowestPrice.toFixed(2)}`,
       icon: TrendingDown,
       description: "ارزان ترین محصول",
-    }
-  ]
+    },
+  ];
 
   if (loading) {
     return (
@@ -112,7 +123,7 @@ export default function StatsPage() {
             بارگیری...
           </Button>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.from({ length: 6 }).map((_, index) => (
             <Card key={index}>
@@ -128,7 +139,7 @@ export default function StatsPage() {
           ))}
         </div>
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -150,7 +161,7 @@ export default function StatsPage() {
           </CardContent>
         </Card>
       </div>
-    )
+    );
   }
 
   return (
@@ -172,14 +183,18 @@ export default function StatsPage() {
         {statCards.map((stat, index) => (
           <Card key={index} className="relative overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                {stat.title}
+              </CardTitle>
               <div className="p-2 rounded-full bg-muted">
                 <stat.icon className="h-4 w-4" />
               </div>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stat.value}</div>
-              <p className="text-xs text-muted-foreground">{stat.description}</p>
+              <p className="text-xs text-muted-foreground">
+                {stat.description}
+              </p>
             </CardContent>
           </Card>
         ))}
@@ -197,17 +212,23 @@ export default function StatsPage() {
             </div>
             <div className="flex items-center gap-6">
               <div className="text-center">
-                <div className="text-2xl font-bold">${stats.averagePrice.toFixed(2)}</div>
+                <div className="text-2xl font-bold">
+                  ${stats.averagePrice.toFixed(2)}
+                </div>
                 <div className="text-sm text-muted-foreground">قیمت متوسط</div>
               </div>
               <div className="h-8 w-px bg-border"></div>
               <div className="text-center">
-                <div className="text-2xl font-bold">${stats.highestPrice.toFixed(2)}</div>
+                <div className="text-2xl font-bold">
+                  ${stats.highestPrice.toFixed(2)}
+                </div>
                 <div className="text-sm text-muted-foreground">بالا ترین</div>
               </div>
               <div className="h-8 w-px bg-border"></div>
               <div className="text-center">
-                <div className="text-2xl font-bold">${stats.lowestPrice.toFixed(2)}</div>
+                <div className="text-2xl font-bold">
+                  ${stats.lowestPrice.toFixed(2)}
+                </div>
                 <div className="text-sm text-muted-foreground">پایین ‌ترین</div>
               </div>
             </div>
@@ -225,10 +246,8 @@ export default function StatsPage() {
             {stats.productsCount} آیتم‌ها
           </Badge>
         </div>
-        <div>
-          آخرین آپدیت: {new Date().toLocaleDateString()}
-        </div>
+        <div>آخرین آپدیت: {new Date().toLocaleDateString()}</div>
       </div>
     </div>
-  )
+  );
 }

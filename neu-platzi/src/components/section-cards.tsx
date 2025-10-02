@@ -1,8 +1,8 @@
-import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react"
-import { useEffect, useState } from "react"
-import axios from "axios"
+import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
+import { useEffect, useState } from "react";
+import axios from "axios";
 
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardAction,
@@ -10,8 +10,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Package, Tags, DollarSign, Users } from "lucide-react"
+} from "@/components/ui/card";
+import { Package, Tags, DollarSign, Users } from "lucide-react";
 
 export function SectionCards() {
   const [stats, setStats] = useState({
@@ -20,20 +20,26 @@ export function SectionCards() {
     averagePrice: 0,
     categoriesCount: 0,
     loading: true,
-    error: null
-  })
+    error: null,
+  });
 
   useEffect(() => {
     axios
       .get("https://api.escuelajs.co/api/v1/products")
       .then((res) => {
         if (Array.isArray(res.data)) {
-          const products = res.data
-          const totalRevenue = products.reduce((sum, product) => sum + product.price, 0)
-          const totalProducts = products.length
-          const averagePrice = totalProducts > 0 ? totalRevenue / totalProducts : 0
-          const uniqueCategories = new Set(products.map(product => product.category.id))
-          const categoriesCount = uniqueCategories.size
+          const products = res.data;
+          const totalRevenue = products.reduce(
+            (sum, product) => sum + product.price,
+            0
+          );
+          const totalProducts = products.length;
+          const averagePrice =
+            totalProducts > 0 ? totalRevenue / totalProducts : 0;
+          const uniqueCategories = new Set(
+            products.map((product) => product.category.id)
+          );
+          const categoriesCount = uniqueCategories.size;
 
           setStats({
             totalRevenue,
@@ -41,23 +47,23 @@ export function SectionCards() {
             averagePrice,
             categoriesCount,
             loading: false,
-            error: null
-          })
+            error: null,
+          });
         }
       })
       .catch((err) => {
-        setStats(prev => ({
+        setStats((prev) => ({
           ...prev,
           loading: false,
-          error: err?.message || "Failed to fetch data"
-        }))
-      })
-  }, [])
+          error: err?.message || "Failed to fetch data",
+        }));
+      });
+  }, []);
 
   if (stats.loading) {
     return (
       <div className="grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-        {[1, 2, 3, 4].map(i => (
+        {[1, 2, 3, 4].map((i) => (
           <Card key={i} className="@container/card animate-pulse">
             <CardHeader>
               <div className="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
@@ -67,7 +73,7 @@ export function SectionCards() {
           </Card>
         ))}
       </div>
-    )
+    );
   }
 
   if (stats.error) {
@@ -75,12 +81,16 @@ export function SectionCards() {
       <div className="px-4 lg:px-6">
         <Card className="bg-destructive/10 border-destructive">
           <CardHeader>
-            <CardDescription className="text-destructive">Error</CardDescription>
-            <CardTitle className="text-destructive">Failed to load data</CardTitle>
+            <CardDescription className="text-destructive">
+              Error
+            </CardDescription>
+            <CardTitle className="text-destructive">
+              Failed to load data
+            </CardTitle>
           </CardHeader>
         </Card>
       </div>
-    )
+    );
   }
 
   const cardData = [
@@ -92,7 +102,7 @@ export function SectionCards() {
       trendingUp: true,
       icon: DollarSign,
       footer: "ارزش کل فروش",
-      badgeText: "+12.5%"
+      badgeText: "+12.5%",
     },
     {
       title: "تعداد محصولات",
@@ -102,7 +112,7 @@ export function SectionCards() {
       trendingUp: true,
       icon: Package,
       footer: "محصول موجود در انبار",
-      badgeText: "+8.2%"
+      badgeText: "+8.2%",
     },
     {
       title: "قیمت متوسط",
@@ -112,7 +122,7 @@ export function SectionCards() {
       trendingUp: true,
       icon: DollarSign,
       footer: "قیمت متوسط همه محصولات",
-      badgeText: "+3.1%"
+      badgeText: "+3.1%",
     },
     {
       title: "دسته‌بندی‌ها",
@@ -122,14 +132,14 @@ export function SectionCards() {
       trendingUp: true,
       icon: Tags,
       footer: "دسته‌بندی‌های مختلف یکتا",
-      badgeText: "+2"
-    }
-  ]
+      badgeText: "+2",
+    },
+  ];
 
   return (
     <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
       {cardData.map((card, index) => {
-        const IconComponent = card.icon
+        const IconComponent = card.icon;
         return (
           <Card key={index} className="@container/card">
             <CardHeader>
@@ -141,8 +151,17 @@ export function SectionCards() {
                 {card.value}
               </CardTitle>
               <CardAction>
-                <Badge variant="outline" className={card.trendingUp ? "text-green-600" : "text-red-600"}>
-                  {card.trendingUp ? <IconTrendingUp className="h-3 w-3" /> : <IconTrendingDown className="h-3 w-3" />}
+                <Badge
+                  variant="outline"
+                  className={
+                    card.trendingUp ? "text-green-600" : "text-red-600"
+                  }
+                >
+                  {card.trendingUp ? (
+                    <IconTrendingUp className="h-3 w-3" />
+                  ) : (
+                    <IconTrendingDown className="h-3 w-3" />
+                  )}
                   {card.badgeText}
                 </Badge>
               </CardAction>
@@ -150,15 +169,17 @@ export function SectionCards() {
             <CardFooter className="flex-col items-start gap-1.5 text-sm">
               <div className="line-clamp-1 flex gap-2 font-medium">
                 {card.description}
-                {card.trendingUp ? <IconTrendingUp className="size-4 text-green-600" /> : <IconTrendingDown className="size-4 text-red-600" />}
+                {card.trendingUp ? (
+                  <IconTrendingUp className="size-4 text-green-600" />
+                ) : (
+                  <IconTrendingDown className="size-4 text-red-600" />
+                )}
               </div>
-              <div className="text-muted-foreground">
-                {card.footer}
-              </div>
+              <div className="text-muted-foreground">{card.footer}</div>
             </CardFooter>
           </Card>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

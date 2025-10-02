@@ -1,4 +1,4 @@
-import * as React from "react"
+import * as React from "react";
 import {
   closestCenter,
   DndContext,
@@ -9,15 +9,15 @@ import {
   useSensors,
   type DragEndEvent,
   type UniqueIdentifier,
-} from "@dnd-kit/core"
-import { restrictToVerticalAxis } from "@dnd-kit/modifiers"
+} from "@dnd-kit/core";
+import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import {
   arrayMove,
   SortableContext,
   useSortable,
   verticalListSortingStrategy,
-} from "@dnd-kit/sortable"
-import { CSS } from "@dnd-kit/utilities"
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   IconChevronDown,
   IconChevronLeft,
@@ -31,14 +31,14 @@ import {
   IconLoader,
   IconPlus,
   IconTrendingUp,
-} from "@tabler/icons-react"
+} from "@tabler/icons-react";
 import type {
   ColumnDef,
   ColumnFiltersState,
   Row,
   SortingState,
   VisibilityState,
-} from "@tanstack/react-table"
+} from "@tanstack/react-table";
 import {
   flexRender,
   getCoreRowModel,
@@ -48,15 +48,15 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-} from "@tanstack/react-table"
-import { toast } from "sonner"
-import { z } from "zod"
-import axios from "axios"
+} from "@tanstack/react-table";
+import { toast } from "sonner";
+import { z } from "zod";
+import axios from "axios";
 
-import { useIsMobile } from "@/hooks/use-mobile"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { useIsMobile } from "@/hooks/use-mobile";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -65,7 +65,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import {
   Drawer,
   DrawerClose,
@@ -75,7 +75,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@/components/ui/drawer"
+} from "@/components/ui/drawer";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -83,17 +83,17 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Separator } from "@/components/ui/separator"
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import {
   Table,
   TableBody,
@@ -101,16 +101,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs"
-import { Textarea } from "@/components/ui/textarea"
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 
-// Updated schema to match API data structure
 export const schema = z.object({
   id: z.number(),
   title: z.string(),
@@ -123,13 +117,12 @@ export const schema = z.object({
   images: z.array(z.string()),
   creationAt: z.string(),
   updatedAt: z.string(),
-})
+});
 
-// Create a separate component for the drag handle
 function DragHandle({ id }: { id: number }) {
   const { attributes, listeners } = useSortable({
     id,
-  })
+  });
 
   return (
     <Button
@@ -142,7 +135,7 @@ function DragHandle({ id }: { id: number }) {
       <IconGripVertical className="text-muted-foreground size-3" />
       <span className="sr-only">برای جابجایی درگ کنید</span>
     </Button>
-  )
+  );
 }
 
 const columns = (
@@ -184,7 +177,7 @@ const columns = (
     accessorKey: "title",
     header: "نام محصول",
     cell: ({ row }) => {
-      return <TableCellViewer item={row.original} onEdit={onEditProduct} />
+      return <TableCellViewer item={row.original} onEdit={onEditProduct} />;
     },
     enableHiding: false,
   },
@@ -203,9 +196,7 @@ const columns = (
     accessorKey: "price",
     header: "قیمت",
     cell: ({ row }) => (
-      <div className="w-20 text-right font-medium">
-        ${row.original.price}
-      </div>
+      <div className="w-20 text-right font-medium">${row.original.price}</div>
     ),
   },
   {
@@ -231,20 +222,23 @@ const columns = (
   {
     id: "actions",
     cell: ({ row }) => (
-      <ProductActions 
-        item={row.original} 
+      <ProductActions
+        item={row.original}
         onRemove={() => onRemoveProduct(row.original.id)}
         onEdit={() => onEditProduct(row.original)}
       />
     ),
   },
-]
+];
 
-// Product actions component with remove functionality
-function ProductActions({ item, onRemove, onEdit }: { 
-  item: z.infer<typeof schema>, 
-  onRemove: () => void,
-  onEdit: () => void
+function ProductActions({
+  item,
+  onRemove,
+  onEdit,
+}: {
+  item: z.infer<typeof schema>;
+  onRemove: () => void;
+  onEdit: () => void;
 }) {
   const handleRemove = async () => {
     try {
@@ -255,13 +249,13 @@ function ProductActions({ item, onRemove, onEdit }: {
           success: `${item.title} has been removed from the store`,
           error: "Failed to remove product",
         }
-      )
-      onRemove() // This will refresh the data
+      );
+      onRemove();
     } catch (error) {
-      console.error("Error removing product:", error)
-      toast.error("Failed to remove product")
+      console.error("Error removing product:", error);
+      toast.error("Failed to remove product");
     }
-  }
+  };
 
   return (
     <DropdownMenu>
@@ -276,11 +270,9 @@ function ProductActions({ item, onRemove, onEdit }: {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem onClick={onEdit}>
-          ویرایش محصول
-        </DropdownMenuItem>
+        <DropdownMenuItem onClick={onEdit}>ویرایش محصول</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem 
+        <DropdownMenuItem
           variant="destructive"
           onClick={handleRemove}
           className="text-red-600 focus:text-red-600"
@@ -289,13 +281,13 @@ function ProductActions({ item, onRemove, onEdit }: {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }
 
 function DraggableRow({ row }: { row: Row<z.infer<typeof schema>> }) {
   const { transform, transition, setNodeRef, isDragging } = useSortable({
     id: row.original.id,
-  })
+  });
 
   return (
     <TableRow
@@ -314,16 +306,16 @@ function DraggableRow({ row }: { row: Row<z.infer<typeof schema>> }) {
         </TableCell>
       ))}
     </TableRow>
-  )
+  );
 }
 
 // Product Form Component
-function ProductForm({ 
-  product, 
-  onSave, 
+function ProductForm({
+  product,
+  onSave,
   onCancel,
-  categories 
-}: { 
+  categories,
+}: {
   product?: z.infer<typeof schema> | null;
   onSave: (data: any) => void;
   onCancel: () => void;
@@ -334,14 +326,17 @@ function ProductForm({
     price: product?.price || 0,
     description: product?.description || "",
     categoryId: product?.category.id.toString() || "",
-    images: product?.images.join(", ") || ""
-  })
+    images: product?.images.join(", ") || "",
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Validate required fields
-    if (!formData.title.trim() || !formData.description.trim() || !formData.images.trim()) {
+
+    if (
+      !formData.title.trim() ||
+      !formData.description.trim() ||
+      !formData.images.trim()
+    ) {
       toast.error("Please fill in all required fields");
       return;
     }
@@ -361,10 +356,12 @@ function ProductForm({
       price: Number(formData.price),
       description: formData.description.trim(),
       categoryId: Number(formData.categoryId),
-      images: formData.images.split(",").map(img => img.trim()).filter(img => img)
+      images: formData.images
+        .split(",")
+        .map((img) => img.trim())
+        .filter((img) => img),
     };
 
-    // Validate images array
     if (submitData.images.length === 0) {
       toast.error("Please provide at least one valid image URL");
       return;
@@ -372,7 +369,7 @@ function ProductForm({
 
     console.log("Form submitted with data:", submitData);
     onSave(submitData);
-  }
+  };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -382,7 +379,9 @@ function ProductForm({
           <Input
             id="title"
             value={formData.title}
-            onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+            onChange={(e) =>
+              setFormData((prev) => ({ ...prev, title: e.target.value }))
+            }
             placeholder="Enter product title"
             required
           />
@@ -394,7 +393,12 @@ function ProductForm({
             id="price"
             type="number"
             value={formData.price}
-            onChange={(e) => setFormData(prev => ({ ...prev, price: Number(e.target.value) }))}
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                price: Number(e.target.value),
+              }))
+            }
             placeholder="0.00"
             min="0"
             step="0.01"
@@ -404,15 +408,17 @@ function ProductForm({
 
         <div className="grid gap-2">
           <Label htmlFor="category">دسته‌بندی</Label>
-          <Select 
-            value={formData.categoryId} 
-            onValueChange={(value) => setFormData(prev => ({ ...prev, categoryId: value }))}
+          <Select
+            value={formData.categoryId}
+            onValueChange={(value) =>
+              setFormData((prev) => ({ ...prev, categoryId: value }))
+            }
           >
             <SelectTrigger>
               <SelectValue placeholder="Select a category" />
             </SelectTrigger>
             <SelectContent>
-              {categories.map(category => (
+              {categories.map((category) => (
                 <SelectItem key={category.id} value={category.id.toString()}>
                   {category.name}
                 </SelectItem>
@@ -426,7 +432,9 @@ function ProductForm({
           <Textarea
             id="description"
             value={formData.description}
-            onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+            onChange={(e) =>
+              setFormData((prev) => ({ ...prev, description: e.target.value }))
+            }
             placeholder="Enter product description"
             required
           />
@@ -437,7 +445,9 @@ function ProductForm({
           <Input
             id="images"
             value={formData.images}
-            onChange={(e) => setFormData(prev => ({ ...prev, images: e.target.value }))}
+            onChange={(e) =>
+              setFormData((prev) => ({ ...prev, images: e.target.value }))
+            }
             placeholder="https://example.com/image1.jpg, https://example.com/image2.jpg"
             required
           />
@@ -449,54 +459,60 @@ function ProductForm({
           لغو
         </Button>
         <Button type="submit">
-          {product ? "Update Product" : "Create Product"}
+          {product ? "ویرایش محصول" : "افزودن محصول"}
         </Button>
       </DialogFooter>
     </form>
-  )
+  );
 }
 
-// Fixed TableCellViewer component with proper drawer side
-function TableCellViewer({ item, onEdit }: { 
-  item: z.infer<typeof schema>, 
-  onEdit: (product: z.infer<typeof schema>) => void 
+function TableCellViewer({
+  item,
+  onEdit,
+}: {
+  item: z.infer<typeof schema>;
+  onEdit: (product: z.infer<typeof schema>) => void;
 }) {
-  const isMobile = useIsMobile()
+  const isMobile = useIsMobile();
 
   return (
     <Drawer>
       <DrawerTrigger asChild>
-        <Button variant="link" className="text-foreground w-fit px-0 text-left h-auto font-normal">
+        <Button
+          variant="link"
+          className="text-foreground w-fit px-0 text-left h-auto font-normal"
+        >
           {item.title}
         </Button>
       </DrawerTrigger>
-      <DrawerContent side={isMobile ? "bottom" : "right"} className={isMobile ? "" : "max-w-md ml-auto h-full"}>
+      <DrawerContent
+        side={isMobile ? "bottom" : "right"}
+        className={isMobile ? "" : "max-w-md ml-auto h-full"}
+      >
         <DrawerHeader className="gap-1 text-left">
           <DrawerTitle>{item.title}</DrawerTitle>
-          <DrawerDescription>
-            اطلاعات کامل محصول و جزئیات
-          </DrawerDescription>
+          <DrawerDescription>اطلاعات کامل محصول و جزئیات</DrawerDescription>
         </DrawerHeader>
         <div className="flex flex-col gap-4 overflow-y-auto px-4 text-sm flex-1">
           {item.images && item.images.length > 0 && (
-            <img 
-              src={item.images[0]} 
+            <img
+              src={item.images[0]}
               alt={item.title}
               className="w-full h-48 object-cover rounded-lg"
             />
           )}
-          
+
           <div className="grid gap-4">
             <div className="flex justify-between items-center">
               <span className="font-medium">قیمت:</span>
               <Badge variant="secondary">${item.price}</Badge>
             </div>
-            
+
             <div className="flex justify-between items-center">
               <span className="font-medium">دسته‌بندی:</span>
               <Badge variant="outline">{item.category.name}</Badge>
             </div>
-            
+
             <div className="flex justify-between items-center">
               <span className="font-medium">تولید شده در:</span>
               <span className="text-muted-foreground">
@@ -504,9 +520,9 @@ function TableCellViewer({ item, onEdit }: {
               </span>
             </div>
           </div>
-          
+
           <Separator />
-          
+
           <div>
             <h4 className="font-medium mb-2">توضیحات</h4>
             <p className="text-muted-foreground">{item.description}</p>
@@ -520,105 +536,111 @@ function TableCellViewer({ item, onEdit }: {
         </DrawerFooter>
       </DrawerContent>
     </Drawer>
-  )
+  );
 }
 
 export function DataTable() {
-  const [data, setData] = React.useState<z.infer<typeof schema>[]>([])
-  const [categories, setCategories] = React.useState<Array<{ id: number; name: string }>>([])
-  const [loading, setLoading] = React.useState(true)
-  const [rowSelection, setRowSelection] = React.useState({})
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [data, setData] = React.useState<z.infer<typeof schema>[]>([]);
+  const [categories, setCategories] = React.useState<
+    Array<{ id: number; name: string }>
+  >([]);
+  const [loading, setLoading] = React.useState(true);
+  const [rowSelection, setRowSelection] = React.useState({});
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({});
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    []
+  );
+  const [sorting, setSorting] = React.useState<SortingState>([]);
   const [pagination, setPagination] = React.useState({
     pageIndex: 0,
     pageSize: 10,
-  })
-  const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false)
-  const [editingProduct, setEditingProduct] = React.useState<z.infer<typeof schema> | null>(null)
-  const sortableId = React.useId()
+  });
+  const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
+  const [editingProduct, setEditingProduct] = React.useState<z.infer<
+    typeof schema
+  > | null>(null);
+  const sortableId = React.useId();
   const sensors = useSensors(
     useSensor(MouseSensor, {}),
     useSensor(TouchSensor, {}),
     useSensor(KeyboardSensor, {})
-  )
+  );
 
-  // Fetch data from API
   const fetchData = async () => {
     try {
-      setLoading(true)
+      setLoading(true);
       const [productsResponse, categoriesResponse] = await Promise.all([
         axios.get("https://api.escuelajs.co/api/v1/products"),
-        axios.get("https://api.escuelajs.co/api/v1/categories")
-      ])
-      
+        axios.get("https://api.escuelajs.co/api/v1/categories"),
+      ]);
+
       if (Array.isArray(productsResponse.data)) {
-        setData(productsResponse.data.slice(0, 50))
+        setData(productsResponse.data.slice(0, 50));
       } else {
-        throw new Error("Invalid products data format")
+        throw new Error("Invalid products data format");
       }
-      
+
       if (Array.isArray(categoriesResponse.data)) {
-        setCategories(categoriesResponse.data)
+        setCategories(categoriesResponse.data);
       } else {
-        throw new Error("Invalid categories data format")
+        throw new Error("Invalid categories data format");
       }
     } catch (error) {
-      console.error("Error fetching data:", error)
-      toast.error("Failed to fetch data from API")
+      console.error("Error fetching data:", error);
+      toast.error("Failed to fetch data from API");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   React.useEffect(() => {
-    fetchData()
-  }, [])
+    fetchData();
+  }, []);
 
-  // Function to remove a product from the API
   const handleRemoveProduct = async (productId: number) => {
     try {
-      // Remove from local state immediately for better UX
-      setData(prev => prev.filter(product => product.id !== productId))
-      
-      // Then call the API
-      await axios.delete(`https://api.escuelajs.co/api/v1/products/${productId}`)
-      
-      toast.success("Product removed successfully")
-    } catch (error) {
-      // If API call fails, revert the local state
-      fetchData()
-      console.error("Error removing product:", error)
-      toast.error("Failed to remove product")
-    }
-  }
+      setData((prev) => prev.filter((product) => product.id !== productId));
 
-  // Function to add a new product - FIXED VERSION
+      await axios.delete(
+        `https://api.escuelajs.co/api/v1/products/${productId}`
+      );
+
+      toast.success("Product removed successfully");
+    } catch (error) {
+      fetchData();
+      console.error("Error removing product:", error);
+      toast.error("Failed to remove product");
+    }
+  };
+
   const handleAddProduct = async (productData: any) => {
     try {
       console.log("Creating product with data:", productData);
-      
-      // The API expects specific field names and structure
+
       const createData = {
         title: productData.title,
         price: productData.price,
         description: productData.description,
         categoryId: productData.categoryId,
-        images: productData.images
+        images: productData.images,
       };
 
       console.log("Sending to API:", createData);
 
-      const response = await axios.post("https://api.escuelajs.co/api/v1/products", createData, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        timeout: 10000, // 10 second timeout
-      });
-      
+      const response = await axios.post(
+        "https://api.escuelajs.co/api/v1/products",
+        createData,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          timeout: 10000, // 10 second timeout
+        }
+      );
+
       console.log("API Response:", response);
-      
+
       if (response.data && response.data.id) {
         setIsAddDialogOpen(false);
         fetchData(); // Refresh the data
@@ -629,74 +651,81 @@ export function DataTable() {
     } catch (error: any) {
       console.error("Error adding product:", error);
       console.error("Error response:", error.response);
-      
-      // More detailed error message
+
       if (error.response) {
-        // Try to get detailed error message from API response
-        const errorMessage = error.response.data?.message || 
-                            error.response.data?.errors?.join(', ') || 
-                            `HTTP ${error.response.status}`;
+        const errorMessage =
+          error.response.data?.message ||
+          error.response.data?.errors?.join(", ") ||
+          `HTTP ${error.response.status}`;
         toast.error(`Failed to create product: ${errorMessage}`);
       } else if (error.request) {
-        toast.error("Failed to create product: No response from server - check your internet connection");
-      } else if (error.code === 'ECONNABORTED') {
+        toast.error(
+          "Failed to create product: No response from server - check your internet connection"
+        );
+      } else if (error.code === "ECONNABORTED") {
         toast.error("Request timeout - server is not responding");
       } else {
         toast.error(`Failed to create product: ${error.message}`);
       }
 
-      // Fallback: Add to local state for demo purposes if API fails
       if (error.response?.status === 400 || error.response?.status === 401) {
         toast.info("Adding product locally for demo purposes");
         const mockProduct = {
           ...createData,
           id: Date.now(), // Temporary ID
-          category: categories.find(cat => cat.id === productData.categoryId) || { id: productData.categoryId, name: "Category" },
+          category: categories.find(
+            (cat) => cat.id === productData.categoryId
+          ) || { id: productData.categoryId, name: "Category" },
           creationAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
-        
-        // Add to local state for demo
-        setData(prev => [mockProduct, ...prev]);
+
+        setData((prev) => [mockProduct, ...prev]);
         setIsAddDialogOpen(false);
         toast.success("Product created successfully (demo mode)");
       }
     }
-  }
+  };
 
-  // Function to edit a product
   const handleEditProduct = async (productData: any) => {
-    if (!editingProduct) return
+    if (!editingProduct) return;
 
     try {
-      // Ensure we're sending the complete product data structure the API expects
       const updateData = {
         title: productData.title,
         price: Number(productData.price),
         description: productData.description,
         categoryId: Number(productData.categoryId),
-        images: productData.images
-      }
+        images: productData.images,
+      };
 
-      await axios.put(`https://api.escuelajs.co/api/v1/products/${editingProduct.id}`, updateData)
-      setEditingProduct(null)
-      // Refresh data after successful update
-      fetchData()
-      toast.success("Product updated successfully")
+      await axios.put(
+        `https://api.escuelajs.co/api/v1/products/${editingProduct.id}`,
+        updateData
+      );
+      setEditingProduct(null);
+      fetchData();
+      toast.success("Product updated successfully");
     } catch (error: any) {
-      console.error("Error updating product:", error)
-      toast.error(`Failed to update product: ${error.response?.data?.message || error.message}`)
+      console.error("Error updating product:", error);
+      toast.error(
+        `Failed to update product: ${
+          error.response?.data?.message || error.message
+        }`
+      );
     }
-  }
+  };
 
   const dataIds = React.useMemo<UniqueIdentifier[]>(
     () => data?.map(({ id }) => id) || [],
     [data]
-  )
+  );
 
   const table = useReactTable({
     data,
-    columns: columns(handleRemoveProduct, (product) => setEditingProduct(product)),
+    columns: columns(handleRemoveProduct, (product) =>
+      setEditingProduct(product)
+    ),
     state: {
       sorting,
       columnVisibility,
@@ -717,20 +746,19 @@ export function DataTable() {
     getSortedRowModel: getSortedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
-  })
+  });
 
   function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event
+    const { active, over } = event;
     if (active && over && active.id !== over.id) {
       setData((data) => {
-        const oldIndex = dataIds.indexOf(active.id)
-        const newIndex = dataIds.indexOf(over.id)
-        return arrayMove(data, oldIndex, newIndex)
-      })
+        const oldIndex = dataIds.indexOf(active.id);
+        const newIndex = dataIds.indexOf(over.id);
+        return arrayMove(data, oldIndex, newIndex);
+      });
     }
   }
 
-  // Add debug logging
   React.useEffect(() => {
     console.log("Current categories:", categories);
     console.log("Current data length:", data.length);
@@ -744,12 +772,15 @@ export function DataTable() {
           <p className="text-muted-foreground">بارگیری محصولات...</p>
         </div>
       </div>
-    )
+    );
   }
 
   return (
     <>
-      <Tabs defaultValue="products" className="w-full flex-col justify-start gap-6">
+      <Tabs
+        defaultValue="products"
+        className="w-full flex-col justify-start gap-6"
+      >
         <div className="flex items-center justify-between px-4 lg:px-6">
           <TabsList className="**:data-[slot=badge]:bg-muted-foreground/30 **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:px-1 flex">
             <TabsTrigger value="products">
@@ -787,7 +818,7 @@ export function DataTable() {
                       >
                         {column.id}
                       </DropdownMenuCheckboxItem>
-                    )
+                    );
                   })}
               </DropdownMenuContent>
             </DropdownMenu>
@@ -802,9 +833,7 @@ export function DataTable() {
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>افزودن محصول</DialogTitle>
-                  <DialogDescription>
-                    محصولی اضافه کنید
-                  </DialogDescription>
+                  <DialogDescription>محصولی اضافه کنید</DialogDescription>
                 </DialogHeader>
                 <ProductForm
                   onSave={handleAddProduct}
@@ -815,8 +844,11 @@ export function DataTable() {
             </Dialog>
           </div>
         </div>
-        
-        <TabsContent value="products" className="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6">
+
+        <TabsContent
+          value="products"
+          className="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6"
+        >
           <div className="overflow-hidden rounded-lg border">
             <DndContext
               collisionDetection={closestCenter}
@@ -839,7 +871,7 @@ export function DataTable() {
                                   header.getContext()
                                 )}
                           </TableHead>
-                        )
+                        );
                       })}
                     </TableRow>
                   ))}
@@ -868,7 +900,7 @@ export function DataTable() {
               </Table>
             </DndContext>
           </div>
-          
+
           {/* Pagination */}
           <div className="flex items-center justify-between px-4">
             <div className="text-muted-foreground hidden flex-1 text-sm lg:flex">
@@ -883,7 +915,7 @@ export function DataTable() {
                 <Select
                   value={`${table.getState().pagination.pageSize}`}
                   onValueChange={(value) => {
-                    table.setPageSize(Number(value))
+                    table.setPageSize(Number(value));
                   }}
                 >
                   <SelectTrigger size="sm" className="w-20" id="rows-per-page">
@@ -948,22 +980,28 @@ export function DataTable() {
             </div>
           </div>
         </TabsContent>
-        
+
         <TabsContent value="analytics" className="flex flex-col px-4 lg:px-6">
           <div className="aspect-video w-full flex-1 rounded-lg border border-dashed flex items-center justify-center">
-            <p className="text-muted-foreground">گزارش گیری از محصولات به زودی میرسد ...</p>
+            <p className="text-muted-foreground">
+              گزارش گیری از محصولات به زودی میرسد ...
+            </p>
           </div>
         </TabsContent>
-        
+
         <TabsContent value="categories" className="flex flex-col px-4 lg:px-6">
           <div className="aspect-video w-full flex-1 rounded-lg border border-dashed flex items-center justify-center">
-            <p className="text-muted-foreground">مدیریت دسته‌بندی ها به زودی ...</p>
+            <p className="text-muted-foreground">
+              مدیریت دسته‌بندی ها به زودی ...
+            </p>
           </div>
         </TabsContent>
       </Tabs>
 
-      {/* Edit Product Dialog */}
-      <Dialog open={!!editingProduct} onOpenChange={(open) => !open && setEditingProduct(null)}>
+      <Dialog
+        open={!!editingProduct}
+        onOpenChange={(open) => !open && setEditingProduct(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>ویرایش محصول</DialogTitle>
@@ -982,5 +1020,5 @@ export function DataTable() {
         </DialogContent>
       </Dialog>
     </>
-  )
+  );
 }
